@@ -1,0 +1,24 @@
+site:
+  name: IPWarmup.blog
+
+  title: IPWarmup.blog Knowledge Base
+
+  description: Enterprise Email Deliverability Knowledge Base
+
+  url: https://www.ipwarmup.blog
+
+  language: en
+
+  theme: green-pro
+
+  author:
+    name: ArjunaGroup
+    email: admin@ipwarmup.blog
+
+  build:
+    output: output
+
+  seo:
+    sitemap: true
+    robots: true
+    canonical: true

@@ -1,37 +1,50 @@
 """
 KnowledgeBase Studio
+
+Build Engine
+
 Version : 0.1.0 Alpha
-
-Author : KnowledgeBase Studio Team
-
-License : MIT
 """
 
 from datetime import datetime
 
+from engine.config import ConfigLoader
+from engine.logger import get_logger
 
 VERSION = "0.1.0 Alpha"
 
-
-def banner() -> None:
-    print("=" * 60)
-    print("           KnowledgeBase Studio")
-    print(" Enterprise Static Knowledge Base Generator")
-    print("=" * 60)
-    print(f"Version : {VERSION}")
-    print(f"Build Time : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print("=" * 60)
+logger = get_logger("builder")
 
 
-def main() -> None:
+def banner():
+
+    print("=" * 60)
+    print("KnowledgeBase Studio")
+    print("=" * 60)
+    print("Version :", VERSION)
+    print("Time    :", datetime.now())
+    print("=" * 60)
+
+
+def main():
+
     banner()
+
+    logger.info("Build started.")
+
+    config = ConfigLoader("projects/ipwarmup").load()
+
+    logger.info("Configuration loaded.")
+
     print()
-    print("Initializing Build Engine...")
-    print("Loading Configuration...")
-    print("Loading Theme...")
-    print("Ready.")
+    print("Project")
+    print("-" * 30)
+    print("Name :", config["site"]["name"])
+    print("Theme:", config["site"]["theme"])
+    print("URL  :", config["site"]["url"])
     print()
-    print("KnowledgeBase Studio is running successfully.")
+
+    logger.info("Build completed successfully.")
 
 
 if __name__ == "__main__":
