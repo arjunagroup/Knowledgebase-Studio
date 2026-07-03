@@ -22,3 +22,4 @@ site:
     sitemap: true
     robots: true
     canonical: true
+    theme: default

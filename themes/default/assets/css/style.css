@@ -1,0 +1,23 @@
+/*
+KnowledgeBase Studio Default Theme
+*/
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#f5f7fa;color:#222;font:16px/1.7 "Segoe UI",Arial,sans-serif}
+.container{max-width:1000px;margin:auto;padding:24px}
+.site-header{background:#1f2937;color:#fff;padding:20px 0;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.site-title{font-size:30px;font-weight:700}
+.article{background:#fff;margin-top:30px;padding:40px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.article h1{font-size:38px;margin-bottom:20px;color:#111827}
+.article h2{margin:35px 0 15px;color:#1f2937}
+.article h3{margin:25px 0 10px}
+.article p{margin-bottom:18px}
+.article a{color:#2563eb;text-decoration:none}
+.article a:hover{text-decoration:underline}
+.article ul,.article ol{margin:20px 0 20px 30px}
+.article pre{background:#1f2937;color:#f9fafb;padding:18px;border-radius:8px;overflow:auto;margin:24px 0}
+.article code{font-family:Consolas,"Courier New",monospace}
+.article table{width:100%;border-collapse:collapse;margin:24px 0}
+.article th,.article td{border:1px solid #d1d5db;padding:12px}
+.article th{background:#f3f4f6}
+.site-footer{text-align:center;color:#6b7280;padding:30px;margin-top:40px;border-top:1px solid #e5e7eb}
+@media(max-width:768px){.container{padding:16px}.article{padding:24px}.article h1{font-size:30px}}

@@ -1,3 +1,44 @@
-Jinja2>=3.1.4
-Markdown>=3.7
+# ============================================================
+# KnowledgeBase Studio
+# Production Dependencies
+# ============================================================
+
+# YAML Parsing
 PyYAML>=6.0.2
+
+# HTML Templating
+Jinja2>=3.1.6
+
+# Markdown Processing
+Markdown>=3.8.2
+
+# Testing
+pytest>=9.1.1
+
+# Future Features
+# ------------------------------------------------------------
+# Uncomment when needed
+
+# HTML/XML Parsing
+# beautifulsoup4>=4.13.0
+
+# HTTP Client
+# requests>=2.32.0
+
+# Image Processing
+# Pillow>=11.3.0
+
+# File Watching (Incremental Builds)
+# watchdog>=6.0.0
+
+# PDF Generation
+# WeasyPrint>=66.0
+
+# Static Type Checking
+# mypy>=1.17.0
+
+# Code Formatting
+# black>=25.1.0
+
+# Linting
+# ruff>=0.12.0

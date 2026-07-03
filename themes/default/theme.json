@@ -1,0 +1,61 @@
+{
+  "id": "default",
+  "name": "KnowledgeBase Studio Default Theme",
+  "version": "0.5.0-alpha",
+  "description": "Official enterprise documentation theme for KnowledgeBase Studio.",
+  "author": {
+    "name": "ArjunaGroup",
+    "url": "https://github.com/arjunagroup"
+  },
+  "license": "MIT",
+  "engine": {
+    "minimum": "0.5.0-alpha"
+  },
+  "layout": {
+    "default": "page.html",
+    "home": "home.html",
+    "base": "base.html"
+  },
+  "partials": {
+    "head": "partials/head.html",
+    "header": "partials/header.html",
+    "sidebar": "partials/sidebar.html",
+    "breadcrumbs": "partials/breadcrumbs.html",
+    "toc": "partials/toc.html",
+    "footer": "partials/footer.html",
+    "scripts": "partials/scripts.html"
+  },
+  "components": {
+    "admonition": "components/admonition.html",
+    "card": "components/card.html",
+    "code": "components/code.html",
+    "table": "components/table.html"
+  },
+  "assets": {
+    "css": [
+      "css/tokens.css",
+      "css/typography.css",
+      "css/layout.css",
+      "css/navigation.css",
+      "css/components.css",
+      "css/tables.css",
+      "css/code.css",
+      "css/utilities.css",
+      "css/style.css"
+    ],
+    "javascript": [
+      "js/app.js",
+      "js/sidebar.js",
+      "js/search.js"
+    ]
+  },
+  "features": {
+    "responsive": true,
+    "dark_mode": false,
+    "search": true,
+    "breadcrumbs": true,
+    "table_of_contents": true,
+    "syntax_highlighting": true,
+    "copy_code_button": false
+  }
+}P

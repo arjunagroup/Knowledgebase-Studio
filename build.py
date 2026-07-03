@@ -1,61 +1,73 @@
 """
 KnowledgeBase Studio
 
-Build Engine
+Build Entry Point
 
-Version : 0.1.0 Alpha
+Version : 0.4.0 Alpha
 Author  : ArjunaGroup
 License : MIT
 """
 
-from datetime import datetime
+from __future__ import annotations
 
-from engine.config import ConfigLoader
-from engine.logger import get_logger
+import sys
+
+from engine import __version__
+from engine.builder import BuildEngine
 from engine.project import Project
 
-VERSION = "0.1.0 Alpha"
 
-logger = get_logger("builder")
-
-
-def banner() -> None:
+def main() -> int:
     """
-    Displays the application banner.
+    Build a KnowledgeBase Studio project.
     """
 
-    print("=" * 60)
-    print("KnowledgeBase Studio")
-    print("Enterprise Static Knowledge Base Generator")
-    print("=" * 60)
-    print(f"Version : {VERSION}")
-    print(f"Time    : {datetime.now():%Y-%m-%d %H:%M:%S}")
-    print("=" * 60)
+    project_name = "ipwarmup"
 
-
-def main() -> None:
-
-    banner()
-
-    logger.info("Build started.")
-
-    project = Project("ipwarmup")
-
-    config = ConfigLoader(project).load()
-
-    logger.info("Configuration loaded successfully.")
+    if len(sys.argv) > 1:
+        project_name = sys.argv[1]
 
     print()
-    print("Project Information")
-    print("-" * 60)
-    print(f"Project Name : {config['site']['name']}")
-    print(f"Theme        : {config['site']['theme']}")
-    print(f"Website      : {config['site']['url']}")
-    print(f"Language     : {config['site']['language']}")
-    print("-" * 60)
+    print("KnowledgeBase Studio")
+    print(f"Version : {__version__}")
+    print()
 
-    logger.info("Build completed successfully.")
+    project = Project(project_name)
+
+    print(f"Project : {project.name}")
+    print(f"Content : {project.content}")
+    print(f"Output  : {project.output}")
+    print()
+
+    engine = BuildEngine(project)
+
+    result = engine.build()
+
+    print("-------------------------------------")
+    print(f"Pages Processed : {result.pages_processed}")
+    print(f"Pages Generated : {result.pages_generated}")
+    print(f"Pages Failed    : {result.pages_failed}")
+    print(f"Assets Copied   : {result.assets_copied}")
+    print(f"Duration        : {result.duration:.3f}s")
+    print("-------------------------------------")
+
+    if result.errors:
+        print()
+        print("Errors")
+        print("------")
+
+        for error in result.errors:
+            print(error)
+
+    print()
+
+    if result.pages_failed:
+        print("BUILD FAILED")
+        return 1
+
+    print("BUILD SUCCESSFUL")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
