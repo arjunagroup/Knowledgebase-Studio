@@ -33,17 +33,14 @@ class BuildContext:
     """
     Shared state for a single build.
 
-    The BuildContext travels through the complete
-    build pipeline and provides every stage with
-    access to the same project state.
-
-    It intentionally contains data only.
-    Business logic belongs inside the individual
-    pipeline components.
+    The BuildContext is the only object exchanged
+    between pipeline stages. Every stage reads from
+    and writes to this context instead of directly
+    communicating with other stages.
     """
 
     #
-    # Core objects
+    # Core services
     #
 
     project: Project
@@ -63,14 +60,30 @@ class BuildContext:
     publisher_registry: PublisherRegistry
 
     #
-    # Build state
+    # Build result
     #
 
     build_result: BuildResult = field(
         default_factory=BuildResult,
     )
 
+    #
+    # Pipeline state
+    #
+
     articles: list = field(
+        default_factory=list,
+    )
+
+    parsed: list = field(
+        default_factory=list,
+    )
+
+    processed: list = field(
+        default_factory=list,
+    )
+
+    rendered: list = field(
         default_factory=list,
     )
 
@@ -95,3 +108,19 @@ class BuildContext:
     )
 
     finished_at: datetime | None = None
+
+    #
+    # Convenience helpers
+    #
+
+    def reset_pipeline_state(self) -> None:
+        """
+        Clear transient pipeline collections.
+
+        Does not modify build statistics or metadata.
+        """
+
+        self.articles.clear()
+        self.parsed.clear()
+        self.processed.clear()
+        self.rendered.clear()

@@ -28,6 +28,7 @@ from engine.stages import (
     AssetStage,
     ParseStage,
     ProcessStage,
+    RenderStage,
     BuildExecutionStage,
 )
 from engine.theme import Theme
@@ -91,24 +92,12 @@ class BuildEngine:
 
         pipeline = BuildPipeline()
 
-        pipeline.add_stage(
-            AssetStage()
-        )
+        pipeline.add_stage(AssetStage())
+        pipeline.add_stage(ParseStage())
+        pipeline.add_stage(ProcessStage())
+        pipeline.add_stage(RenderStage())
+        pipeline.add_stage(BuildExecutionStage())
 
-        pipeline.add_stage(
-            ParseStage()
-        )
-
-        pipeline.add_stage(
-            ProcessStage()
-        )
-
-        pipeline.add_stage(
-            BuildExecutionStage()
-        )
-
-        pipeline.execute(
-            context,
-        )
+        pipeline.execute(context)
 
         return context.build_result

@@ -11,18 +11,17 @@ License : MIT
 from __future__ import annotations
 
 from engine.context import BuildContext
-from engine.stages.base import BuildStage
+
+from .base import BuildStage
 
 
 class RenderStage(BuildStage):
     """
-    Render parsed articles into HTML pages.
+    Converts processed articles into
+    render-ready page models.
 
-    Currently this stage delegates rendering to the existing
-    PageBuilder. It stores the rendered pages inside the
-    BuildContext metadata so later stages can consume them.
-
-    Future commits will move additional rendering logic here.
+    Rendering is intentionally isolated
+    from markdown processing.
     """
 
     def execute(
@@ -30,10 +29,38 @@ class RenderStage(BuildStage):
         context: BuildContext,
     ) -> None:
 
-        pages = []
+        #
+        # Consume explicit processed output.
+        #
+        source = (
+            context.processed
+            if context.processed
+            else context.articles
+        )
 
-        for article in context.articles:
-            page = context.page_builder.build(article)
-            pages.append(page)
+        rendered = []
 
-        context.metadata["pages"] = pages
+        for article in source:
+
+            page = context.page_builder.build(
+                article,
+            )
+
+            rendered.append(
+                page,
+            )
+
+        #
+        # Publish explicit pipeline state.
+        #
+        context.rendered.clear()
+        context.rendered.extend(
+            rendered,
+        )
+
+        #
+        # Maintain backward compatibility.
+        #
+        context.articles = list(
+            rendered,
+        )

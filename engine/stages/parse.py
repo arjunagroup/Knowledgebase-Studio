@@ -40,7 +40,11 @@ class ParseStage(BuildStage):
             context.project.content.glob("*.md")
         )
 
+        #
+        # Reset parse output.
+        #
         context.articles.clear()
+        context.parsed.clear()
 
         for markdown_file in markdown_files:
 
@@ -52,7 +56,17 @@ class ParseStage(BuildStage):
                     markdown_file,
                 )
 
+                #
+                # Legacy pipeline collection.
+                #
                 context.articles.append(
+                    article,
+                )
+
+                #
+                # New explicit pipeline state.
+                #
+                context.parsed.append(
                     article,
                 )
 

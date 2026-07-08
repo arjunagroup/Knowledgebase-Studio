@@ -22,10 +22,11 @@ class ProcessStage(BuildStage):
     Responsibilities
 
     - Markdown processing
-    - Page model construction
+    - Metadata enrichment
+    - Content transformation
 
-    Parsing is intentionally performed
-    by ParseStage.
+    Page construction is intentionally
+    handled by RenderStage.
     """
 
     def execute(
@@ -33,15 +34,20 @@ class ProcessStage(BuildStage):
         context: BuildContext,
     ) -> None:
 
+        #
+        # Consume explicit parse output.
+        #
+        source = (
+            context.parsed
+            if context.parsed
+            else context.articles
+        )
+
         processed = []
 
-        for article in context.articles:
+        for article in source:
 
             article = context.processor.process(
-                article,
-            )
-
-            article = context.page_builder.build(
                 article,
             )
 
@@ -49,4 +55,17 @@ class ProcessStage(BuildStage):
                 article,
             )
 
-        context.articles = processed
+        #
+        # Publish explicit pipeline state.
+        #
+        context.processed.clear()
+        context.processed.extend(
+            processed,
+        )
+
+        #
+        # Maintain backward compatibility.
+        #
+        context.articles = list(
+            processed,
+        )
