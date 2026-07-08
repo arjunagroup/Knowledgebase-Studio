@@ -26,8 +26,9 @@ from engine.publishers import (
 from engine.renderers import HtmlRenderer
 from engine.stages import (
     AssetStage,
-    BuildExecutionStage,
     ParseStage,
+    ProcessStage,
+    BuildExecutionStage,
 )
 from engine.theme import Theme
 
@@ -35,10 +36,6 @@ from engine.theme import Theme
 class BuildEngine:
     """
     Orchestrates a KnowledgeBase Studio build.
-
-    BuildEngine is intentionally lightweight. It creates the
-    runtime services, assembles a BuildContext, configures the
-    BuildPipeline, executes it, and returns the BuildResult.
     """
 
     def __init__(
@@ -63,9 +60,11 @@ class BuildEngine:
         )
 
         self.publisher_registry = PublisherRegistry()
+
         self.publisher_registry.register(
             SearchPublisher(project=project)
         )
+
         self.publisher_registry.register(
             SitemapPublisher(project=project)
         )
@@ -75,10 +74,10 @@ class BuildEngine:
                 RSSPublisher(project=project)
             )
         except Exception:
-            # Allow older repositories without RSSPublisher.
             pass
 
     def build(self):
+
         context = BuildContext(
             project=self.project,
             theme=self.theme,
@@ -91,9 +90,25 @@ class BuildEngine:
         )
 
         pipeline = BuildPipeline()
-        pipeline.add_stage(AssetStage())
-        pipeline.add_stage(ParseStage())
-        pipeline.add_stage(BuildExecutionStage())
-        pipeline.execute(context)
+
+        pipeline.add_stage(
+            AssetStage()
+        )
+
+        pipeline.add_stage(
+            ParseStage()
+        )
+
+        pipeline.add_stage(
+            ProcessStage()
+        )
+
+        pipeline.add_stage(
+            BuildExecutionStage()
+        )
+
+        pipeline.execute(
+            context,
+        )
 
         return context.build_result

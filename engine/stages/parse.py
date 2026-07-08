@@ -18,16 +18,15 @@ from .base import BuildStage
 class ParseStage(BuildStage):
     """
     Parses project markdown files into
-    fully prepared Article objects.
+    Article objects.
 
     Responsibilities
 
-    - Parse markdown
-    - Process markdown
-    - Build page model
+    - Parse markdown only
 
-    This stage intentionally does NOT
-    render HTML or publish output.
+    Markdown processing and page model
+    construction are intentionally handled
+    by ProcessStage.
     """
 
     def execute(
@@ -41,6 +40,8 @@ class ParseStage(BuildStage):
             context.project.content.glob("*.md")
         )
 
+        context.articles.clear()
+
         for markdown_file in markdown_files:
 
             result.pages_processed += 1
@@ -49,14 +50,6 @@ class ParseStage(BuildStage):
 
                 article = context.parser.parse(
                     markdown_file,
-                )
-
-                article = context.processor.process(
-                    article,
-                )
-
-                article = context.page_builder.build(
-                    article,
                 )
 
                 context.articles.append(
