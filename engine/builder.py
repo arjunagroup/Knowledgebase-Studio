@@ -1,181 +1,66 @@
 """
 KnowledgeBase Studio
+--------------------
 
 Build Engine
 
-Version : 0.6.3 Alpha
-Author  : ArjunaGroup
-License : MIT
+The BuildEngine is the top-level orchestrator. It is responsible for
+constructing the BuildContext, assembling the BuildPipeline, and
+executing it.
+
+Business logic belongs to pipeline stages.
+Build state belongs to BuildContext.
 """
 
 from __future__ import annotations
 
-from datetime import datetime
+from engine.context import BuildContext
+from engine.pipeline import BuildPipeline
 
-from engine.asset_pipeline import AssetPipeline
-from engine.markdown_processor import MarkdownProcessor
-from engine.models import BuildResult
-from engine.page_builder import PageBuilder
-from engine.parsers import MarkdownParser
-from engine.project import Project
-from engine.publishers import (
-    PublisherRegistry,
-    SearchPublisher,
-    SitemapPublisher,
+from engine.stages import (
+    AssetStage,
+    ParseStage,
+    RenderStage,
+    BuildExecutionStage,
 )
-from engine.renderers import HtmlRenderer
-from engine.theme import Theme
 
 
 class BuildEngine:
     """
-    Coordinates the complete build process.
-
-    Pipeline
-
-        Markdown
-            ↓
-        Parser
-            ↓
-        Processor
-            ↓
-        Page Builder
-            ↓
-        Renderer
-            ↓
-        Publishers
+    Top-level build orchestrator.
     """
 
     def __init__(
         self,
-        project: Project,
-        parser: MarkdownParser | None = None,
-        processor: MarkdownProcessor | None = None,
-        renderer: HtmlRenderer | None = None,
-    ) -> None:
+        project,
+        page_builder,
+        publisher_registry,
+        build_result,
+    ):
+        self._project = project
+        self._page_builder = page_builder
+        self._publisher_registry = publisher_registry
+        self._build_result = build_result
 
-        self.project = project
+    def build(self):
+        """
+        Execute a complete project build.
+        """
 
-        self.theme = Theme(
-            self.project.theme
+        context = BuildContext(
+            project=self._project,
+            page_builder=self._page_builder,
+            publisher_registry=self._publisher_registry,
+            build_result=self._build_result,
         )
 
-        self.parser = parser or MarkdownParser()
+        pipeline = BuildPipeline()
 
-        self.processor = (
-            processor or MarkdownProcessor()
-        )
+        pipeline.add_stage(AssetStage())
+        pipeline.add_stage(ParseStage())
+        pipeline.add_stage(RenderStage())
+        pipeline.add_stage(BuildExecutionStage())
 
-        self.page_builder = PageBuilder(
-            project=self.project,
-        )
+        pipeline.run(context)
 
-        self.renderer = renderer or HtmlRenderer(
-            theme=self.theme,
-        )
-
-        self.assets = AssetPipeline(
-            project=self.project,
-            theme=self.theme,
-        )
-
-        #
-        # Publisher Registry
-        #
-
-        self.publishers = PublisherRegistry()
-
-        self.publishers.register(
-            SearchPublisher(
-                project=self.project,
-            )
-        )
-
-        self.publishers.register(
-            SitemapPublisher(
-                project=self.project,
-            )
-        )
-
-    def build(self) -> BuildResult:
-
-        result = BuildResult()
-
-        articles = []
-
-        result.assets_copied = (
-            self.assets.copy()
-        )
-
-        markdown_files = sorted(
-            self.project.content.glob("*.md")
-        )
-
-        for markdown_file in markdown_files:
-
-            result.pages_processed += 1
-
-            try:
-
-                article = self.parser.parse(
-                    markdown_file
-                )
-
-                article = self.processor.process(
-                    article
-                )
-
-                article = self.page_builder.build(
-                    article
-                )
-
-                articles.append(
-                    article
-                )
-
-                filename = (
-                    "index.html"
-                    if article.slug == "index"
-                    else f"{article.slug}.html"
-                )
-
-                output_file = (
-                    self.project.output / filename
-                )
-
-                self.renderer.render_to_file(
-                    article,
-                    output_file,
-                )
-
-                result.pages_generated += 1
-
-            except Exception as exc:
-
-                result.pages_failed += 1
-
-                result.errors.append(
-                    f"{markdown_file.name}: {exc}"
-                )
-
-        #
-        # Publish site-wide artifacts.
-        #
-
-        for publisher in self.publishers:
-
-            try:
-
-                publisher.publish(
-                    articles,
-                )
-
-            except Exception as exc:
-
-                result.errors.append(
-                    f"{publisher.__class__.__name__}: {exc}"
-                )
-
-        result.finished_at = datetime.utcnow()
-
-        return result
+        return context.build_result
