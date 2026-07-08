@@ -20,7 +20,7 @@ class BuildExecutionStage(BuildStage):
     Final stage of the build.
 
     Executes all registered publishers using the
-    processed articles from the BuildContext.
+    rendered output from the BuildContext.
     """
 
     def execute(
@@ -28,6 +28,17 @@ class BuildExecutionStage(BuildStage):
         context: BuildContext,
     ) -> None:
 
+        #
+        # Consume the explicit render output.
+        # Fall back to the legacy collection while
+        # the migration remains in progress.
+        #
+        articles = (
+            context.rendered
+            if context.rendered
+            else context.articles
+        )
+
         context.publisher_registry.publish(
-            context.articles,
+            articles,
         )
