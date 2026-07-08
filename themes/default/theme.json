@@ -2,15 +2,13 @@
   "id": "default",
   "name": "KnowledgeBase Studio Default Theme",
   "version": "0.5.0-alpha",
+  "minimum_engine_version": "0.5.0-alpha",
   "description": "Official enterprise documentation theme for KnowledgeBase Studio.",
   "author": {
     "name": "ArjunaGroup",
     "url": "https://github.com/arjunagroup"
   },
   "license": "MIT",
-  "engine": {
-    "minimum": "0.5.0-alpha"
-  },
   "layout": {
     "default": "page.html",
     "home": "home.html",
@@ -58,4 +56,4 @@
     "syntax_highlighting": true,
     "copy_code_button": false
   }
-}P
+}

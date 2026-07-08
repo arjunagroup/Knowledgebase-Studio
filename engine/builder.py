@@ -3,54 +3,47 @@ KnowledgeBase Studio
 
 Build Engine
 
-Version : 0.4.0 Alpha
+Version : 0.6.3 Alpha
 Author  : ArjunaGroup
 License : MIT
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from datetime import datetime
 
 from engine.asset_pipeline import AssetPipeline
 from engine.markdown_processor import MarkdownProcessor
+from engine.models import BuildResult
+from engine.page_builder import PageBuilder
 from engine.parsers import MarkdownParser
 from engine.project import Project
+from engine.publishers import (
+    PublisherRegistry,
+    SearchPublisher,
+    SitemapPublisher,
+)
 from engine.renderers import HtmlRenderer
 from engine.theme import Theme
-
-
-@dataclass(slots=True)
-class BuildResult:
-    """
-    Represents the result of a build operation.
-    """
-
-    pages_processed: int = 0
-    pages_generated: int = 0
-    pages_failed: int = 0
-
-    assets_copied: int = 0
-
-    errors: list[str] = field(default_factory=list)
-
-    started_at: datetime = field(default_factory=datetime.utcnow)
-    finished_at: datetime | None = None
-
-    @property
-    def duration(self) -> float:
-        if self.finished_at is None:
-            return 0.0
-
-        return (
-            self.finished_at - self.started_at
-        ).total_seconds()
 
 
 class BuildEngine:
     """
     Coordinates the complete build process.
+
+    Pipeline
+
+        Markdown
+            ↓
+        Parser
+            ↓
+        Processor
+            ↓
+        Page Builder
+            ↓
+        Renderer
+            ↓
+        Publishers
     """
 
     def __init__(
@@ -73,8 +66,12 @@ class BuildEngine:
             processor or MarkdownProcessor()
         )
 
+        self.page_builder = PageBuilder(
+            project=self.project,
+        )
+
         self.renderer = renderer or HtmlRenderer(
-            theme=self.theme
+            theme=self.theme,
         )
 
         self.assets = AssetPipeline(
@@ -82,9 +79,29 @@ class BuildEngine:
             theme=self.theme,
         )
 
+        #
+        # Publisher Registry
+        #
+
+        self.publishers = PublisherRegistry()
+
+        self.publishers.register(
+            SearchPublisher(
+                project=self.project,
+            )
+        )
+
+        self.publishers.register(
+            SitemapPublisher(
+                project=self.project,
+            )
+        )
+
     def build(self) -> BuildResult:
 
         result = BuildResult()
+
+        articles = []
 
         result.assets_copied = (
             self.assets.copy()
@@ -105,6 +122,14 @@ class BuildEngine:
                 )
 
                 article = self.processor.process(
+                    article
+                )
+
+                article = self.page_builder.build(
+                    article
+                )
+
+                articles.append(
                     article
                 )
 
@@ -131,6 +156,24 @@ class BuildEngine:
 
                 result.errors.append(
                     f"{markdown_file.name}: {exc}"
+                )
+
+        #
+        # Publish site-wide artifacts.
+        #
+
+        for publisher in self.publishers:
+
+            try:
+
+                publisher.publish(
+                    articles,
+                )
+
+            except Exception as exc:
+
+                result.errors.append(
+                    f"{publisher.__class__.__name__}: {exc}"
                 )
 
         result.finished_at = datetime.utcnow()

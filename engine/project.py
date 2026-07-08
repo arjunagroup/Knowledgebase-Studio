@@ -3,7 +3,7 @@ KnowledgeBase Studio
 
 Project Manager
 
-Version : 0.4.0 Alpha
+Version : 0.6.2 Alpha
 Author  : ArjunaGroup
 License : MIT
 """
@@ -18,9 +18,16 @@ import yaml
 class Project:
     """
     Represents a KnowledgeBase Studio project.
+
+    The Project object is the single source of truth for
+    project configuration, filesystem locations, and
+    site metadata.
     """
 
-    def __init__(self, project_name: str):
+    def __init__(
+        self,
+        project_name: str,
+    ) -> None:
 
         self.name = project_name
 
@@ -32,6 +39,14 @@ class Project:
         self.output = self.root / "output"
         self.data = self.root / "data"
 
+        #
+        # Default site metadata.
+        #
+
+        self._title = project_name
+        self._description = ""
+        self._url = ""
+        self._language = "en"
         self._theme = "default"
 
         self._load_site_config()
@@ -39,20 +54,59 @@ class Project:
     @property
     def site_config(self) -> Path:
         """
-        Returns the site configuration file.
+        Returns the project configuration file.
         """
+
         return self.config / "site.yaml"
+
+    @property
+    def title(self) -> str:
+        """
+        Site title.
+        """
+
+        return self._title
+
+    @property
+    def description(self) -> str:
+        """
+        Site description.
+        """
+
+        return self._description
+
+    @property
+    def url(self) -> str:
+        """
+        Canonical site URL.
+
+        Example:
+            https://example.com
+        """
+
+        return self._url.rstrip("/")
+
+    @property
+    def language(self) -> str:
+        """
+        Default site language.
+        """
+
+        return self._language
 
     @property
     def theme(self) -> str:
         """
-        Returns the configured project theme.
+        Active project theme.
         """
+
         return self._theme
 
     def _load_site_config(self) -> None:
         """
-        Load project configuration.
+        Load project configuration from site.yaml.
+
+        All fields are optional.
         """
 
         if not self.site_config.exists():
@@ -64,6 +118,26 @@ class Project:
         ) as fp:
 
             config = yaml.safe_load(fp) or {}
+
+        self._title = config.get(
+            "title",
+            self.name,
+        )
+
+        self._description = config.get(
+            "description",
+            "",
+        )
+
+        self._url = config.get(
+            "url",
+            "",
+        )
+
+        self._language = config.get(
+            "language",
+            "en",
+        )
 
         self._theme = config.get(
             "theme",

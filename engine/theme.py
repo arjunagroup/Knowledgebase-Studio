@@ -3,7 +3,7 @@ KnowledgeBase Studio
 
 Theme
 
-Version : 0.4.0 Alpha
+Version : 0.6.1 Alpha
 Author  : ArjunaGroup
 License : MIT
 """
@@ -17,6 +17,9 @@ from pathlib import Path
 class Theme:
     """
     Represents a KnowledgeBase Studio theme.
+
+    Supports both legacy (0.3/0.4) and modern (0.5/0.6)
+    theme.json formats.
     """
 
     def __init__(
@@ -45,15 +48,83 @@ class Theme:
             )
         )
 
-        self.id = metadata["id"]
-        self.name = metadata["name"]
-        self.version = metadata["version"]
-        self.author = metadata["author"]
-        self.description = metadata["description"]
-        self.license = metadata["license"]
-        self.minimum_engine_version = metadata[
-            "minimum_engine_version"
-        ]
+        self.id = metadata.get("id", name)
+
+        self.name = metadata.get(
+            "name",
+            name,
+        )
+
+        self.version = metadata.get(
+            "version",
+            "0.0.0",
+        )
+
+        self.author = metadata.get(
+            "author",
+            {},
+        )
+
+        self.description = metadata.get(
+            "description",
+            "",
+        )
+
+        self.license = metadata.get(
+            "license",
+            "",
+        )
+
+        #
+        # Backward compatibility
+        #
+
+        if "minimum_engine_version" in metadata:
+
+            self.minimum_engine_version = metadata[
+                "minimum_engine_version"
+            ]
+
+        else:
+
+            self.minimum_engine_version = (
+                metadata.get(
+                    "engine",
+                    {},
+                ).get(
+                    "minimum",
+                    "0.0.0",
+                )
+            )
+
+        #
+        # Optional sections (0.5+/0.6+)
+        #
+
+        self.layout = metadata.get(
+            "layout",
+            {},
+        )
+
+        self.partials = metadata.get(
+            "partials",
+            {},
+        )
+
+        self.components = metadata.get(
+            "components",
+            {},
+        )
+
+        self.features = metadata.get(
+            "features",
+            {},
+        )
+
+        self.asset_manifest = metadata.get(
+            "assets",
+            {},
+        )
 
     @property
     def templates(self) -> Path:

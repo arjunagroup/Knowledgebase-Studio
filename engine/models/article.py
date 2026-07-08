@@ -5,10 +5,7 @@ KnowledgeBase Studio
 Domain model representing a single article.
 
 The Article model is the canonical representation of content within
-KnowledgeBase Studio. All parsers, renderers, themes, SEO services,
-and deployment providers operate on this model.
-
-The model intentionally contains no parsing or rendering logic.
+KnowledgeBase Studio.
 """
 
 from __future__ import annotations
@@ -42,32 +39,70 @@ class Article:
 
     id: str = field(default_factory=lambda: str(uuid4()))
 
-    created_at: datetime = field(default_factory=datetime.utcnow)
-    updated_at: datetime = field(default_factory=datetime.utcnow)
+    created_at: datetime = field(
+        default_factory=datetime.utcnow
+    )
+
+    updated_at: datetime = field(
+        default_factory=datetime.utcnow
+    )
+
+    #
+    # Enterprise metadata
+    #
+
+    seo: dict = field(default_factory=dict)
+
+    schema: dict = field(default_factory=dict)
+
+    toc: list = field(default_factory=list)
+
+    breadcrumbs: list = field(default_factory=list)
+
+    related: list = field(default_factory=list)
 
     def __post_init__(self) -> None:
-        """
-        Validate required fields after initialization.
-        """
 
         self.title = self.title.strip()
+
         self.slug = self.slug.strip()
 
         if not self.title:
-            raise MissingFieldError("Article title is required.")
+            raise MissingFieldError(
+                "Article title is required."
+            )
 
         if not self.slug:
-            raise MissingFieldError("Article slug is required.")
+            raise MissingFieldError(
+                "Article slug is required."
+            )
 
     @property
     def is_published(self) -> bool:
-        """
-        Returns the publication status.
-        """
+
         return self.published
 
+    @property
+    def content(self) -> str:
+        """
+        Backward compatibility.
+
+        New builders expect article.content.
+
+        Internally we continue storing HTML in
+        article.html.
+        """
+
+        return self.html
+
+    @content.setter
+    def content(
+        self,
+        value: str,
+    ) -> None:
+
+        self.html = value
+
     def touch(self) -> None:
-        """
-        Update the modification timestamp.
-        """
+
         self.updated_at = datetime.utcnow()

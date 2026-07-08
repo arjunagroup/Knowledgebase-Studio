@@ -3,7 +3,7 @@ KnowledgeBase Studio
 
 HTML Renderer
 
-Version : 0.5.0 Alpha
+Version : 0.6.0 Alpha
 Author  : ArjunaGroup
 License : MIT
 """
@@ -19,7 +19,13 @@ from engine.theme import Theme
 
 class HtmlRenderer:
     """
-    Render an Article into HTML using the active theme.
+    Renders an Article into HTML using the active theme.
+
+    The renderer remains intentionally lightweight.
+    Most page enrichment (SEO, TOC, schema, breadcrumbs,
+    related articles, etc.) is prepared by PageBuilder.
+
+    The renderer simply exposes those objects to Jinja.
     """
 
     def __init__(
@@ -33,6 +39,49 @@ class HtmlRenderer:
             self.theme,
         )
 
+    def build_context(
+        self,
+        article: Article,
+    ) -> dict:
+
+        return {
+
+            "article": article,
+
+            "seo": getattr(
+                article,
+                "seo",
+                {},
+            ),
+
+            "schema": getattr(
+                article,
+                "schema",
+                {},
+            ),
+
+            "toc": getattr(
+                article,
+                "toc",
+                [],
+            ),
+
+            "breadcrumbs": getattr(
+                article,
+                "breadcrumbs",
+                [],
+            ),
+
+            "related": getattr(
+                article,
+                "related",
+                [],
+            ),
+
+            "theme": self.theme,
+
+        }
+
     def render(
         self,
         article: Article,
@@ -42,8 +91,12 @@ class HtmlRenderer:
             "article.html",
         )
 
+        context = self.build_context(
+            article,
+        )
+
         return template.render(
-            article=article,
+            **context,
         )
 
     def render_to_file(
@@ -52,9 +105,13 @@ class HtmlRenderer:
         output_file: str | Path,
     ) -> None:
 
-        html = self.render(article)
+        html = self.render(
+            article,
+        )
 
-        output = Path(output_file)
+        output = Path(
+            output_file,
+        )
 
         output.parent.mkdir(
             parents=True,

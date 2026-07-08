@@ -1,12 +1,13 @@
 """
 KnowledgeBase Studio
-====================
 
-Domain model exports.
+Models
 """
 
 from .article import Article
+from .build_result import BuildResult
 
 __all__ = [
     "Article",
+    "BuildResult",
 ]
