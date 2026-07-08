@@ -1,53 +1,33 @@
 """
 KnowledgeBase Studio
---------------------
 
 Build Execution Stage
 
-Consumes the pages produced by RenderStage, executes all registered
-publishers, and finalizes the BuildResult.
-
-Rendering is intentionally not performed here.
+Version : 0.7.0 Alpha
+Author  : ArjunaGroup
+License : MIT
 """
 
 from __future__ import annotations
 
-from engine.pipeline import PipelineStage
+from engine.context import BuildContext
+
+from .base import BuildStage
 
 
-class BuildExecutionStage(PipelineStage):
+class BuildExecutionStage(BuildStage):
     """
-    Final build stage.
+    Final stage of the build.
 
-    Responsibilities
-    ----------------
-    - Publish generated output.
-    - Finalize the BuildResult.
-    - Return the BuildContext.
-
-    Expected BuildContext
-    ---------------------
-    context.project
-    context.pages
-    context.publishers
-    context.build_result
+    Executes all registered publishers using the
+    processed articles from the BuildContext.
     """
 
-    name = "execution"
+    def execute(
+        self,
+        context: BuildContext,
+    ) -> None:
 
-    def run(self, context):
-        """
-        Execute all configured publishers using the rendered pages.
-        """
-
-        publishers = getattr(context, "publishers", [])
-
-        for publisher in publishers:
-            publisher.publish(context)
-
-        result = context.build_result
-
-        if hasattr(result, "pages_generated"):
-            result.pages_generated = len(getattr(context, "pages", []))
-
-        return context
+        context.publisher_registry.publish(
+            context.articles,
+        )
